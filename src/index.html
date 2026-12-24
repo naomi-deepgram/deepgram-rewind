@@ -152,7 +152,7 @@ async function play(data,name){
   say('Making your GIF. This can take a few seconds…');await new Promise(r=>setTimeout(r,30));
   const gw=720,gh=900,frames=[];const src=document.createElement('canvas'),small=document.createElement('canvas');small.width=gw;small.height=gh;const sc=small.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';
   for(const c of cards){renderTo(src,c,assets);sc.drawImage(src,0,0,gw,gh);frames.push(sc.getImageData(0,0,gw,gh).data.slice());await new Promise(r=>setTimeout(r));}
-  save(makeGif(frames,gw,gh,2200),`deepgram-rewind-${D.year}.gif`);say('Saved your GIF.')};
+  save(makeGif(frames,gw,gh,3500),`deepgram-rewind-${D.year}.gif`);say('Saved your GIF.')};
  const url=`https://${LINK}`,txt=()=>$('post').value.trim();
  $('shX').onclick=()=>open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt())}`,'_blank','noopener');
  $('shBs').onclick=()=>open(`https://bsky.app/intent/compose?text=${encodeURIComponent(txt())}`,'_blank','noopener');
