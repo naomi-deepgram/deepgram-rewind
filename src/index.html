@@ -158,8 +158,19 @@ async function play(data,name){
  $('dlZip').onclick=async()=>{say('Packing your cards…');const files=[];for(const c of cards){const b=await blobOf(c);files.push({name:fname(c,'png'),data:new Uint8Array(await b.arrayBuffer())})}save(makeZip(files),`deepgram-rewind-${D.year}.zip`);say('Saved your ZIP.')};
  $('dlGif').onclick=async()=>{
   say('Making your GIF. This can take a few seconds…');await new Promise(r=>setTimeout(r,30));
-  const gw=720,gh=900,frames=[];const src=document.createElement('canvas'),small=document.createElement('canvas');small.width=gw;small.height=gh;const sc=small.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';
-  for(const c of cards){renderTo(src,c,assets);sc.drawImage(src,0,0,gw,gh);frames.push(sc.getImageData(0,0,gw,gh).data.slice());await new Promise(r=>setTimeout(r));}
+  const gw=720,gh=900,frames=[],STEPS=14,tick=HOLD/STEPS;const src=document.createElement('canvas'),small=document.createElement('canvas');small.width=gw;small.height=gh;const sc=small.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';
+  // Progress bars, one per card, drawn flat so each tick is a tiny patch instead of a whole new frame.
+  const n=cards.length,mx=48,gap=8,by=22,bh=6,segW=(gw-2*mx-gap*(n-1))/n,segX=i=>Math.round(mx+i*(segW+gap));
+  const tone=t=>t==='light'?{track:'rgba(0,0,0,0.16)',fill:'#1d1d1d',rgb:[29,29,29]}:{track:'rgba(255,255,255,0.32)',fill:'#ffffff',rgb:[255,255,255]};
+  const bars=(i,k)=>{const o=tone(cards[i].theme);for(let j=0;j<n;j++){const x=segX(j),w=Math.round(segW);sc.fillStyle=o.track;sc.fillRect(x,by,w,bh);if(j<i){sc.fillStyle=o.fill;sc.fillRect(x,by,w,bh)}}};
+  for(let i=0;i<n;i++){
+   renderTo(src,cards[i],assets);sc.drawImage(src,0,0,gw,gh);bars(i);
+   frames.push({data:sc.getImageData(0,0,gw,gh).data.slice(),x:0,y:0,w:gw,h:gh,delay:tick});
+   const end=k=>segX(i)+Math.round(segW*k/STEPS),rgb=tone(cards[i].theme).rgb;
+   for(let k=1;k<STEPS;k++){const x0=end(k-1),x1=end(k);const last=frames.at(-1);
+    if(x1<=x0){last.delay+=tick;continue}
+    frames.push({solid:rgb,x:x0,y:by,w:x1-x0,h:bh,delay:tick})}
+   await new Promise(r=>setTimeout(r));}
   save(makeGif(frames,gw,gh,HOLD),`deepgram-rewind-${D.year}.gif`);say('Saved your GIF.')};
  const url=`https://${LINK}`,txt=()=>$('post').value.trim();
  $('shX').onclick=()=>open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt())}`,'_blank','noopener');

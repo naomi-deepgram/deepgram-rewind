@@ -109,17 +109,23 @@ function lzw(indices) {
   if (bits > 0) bytes.push(cur & 255);
   return { min, bytes };
 }
-export function makeGif(frames, w, h, delayMs) { // frames: [Uint8ClampedArray RGBA]
+// frames: each is RGBA pixels for the whole image, or { data, x, y, w, h, delay } for a patch over the frame before it,
+// or { solid: [r, g, b], x, y, w, h, delay } for a flat-colour patch (used for the progress bars).
+export function makeGif(frames, w, h, delayMs) {
   const out = [];
   const w16 = (n) => out.push(n & 255, (n >> 8) & 255);
-  const encoded = frames.map((f) => quantize(f, w, h));
+  const items = frames.map((f) => (f.data || f.solid ? f : { data: f, x: 0, y: 0, w, h, delay: delayMs }));
+  const encoded = items.map((f) => {
+    if (f.solid) { const pal = new Uint8Array(768); pal.set(f.solid, 0); return { indices: new Uint8Array(f.w * f.h), pal }; }
+    return quantize(f.data, f.w, f.h);
+  });
   out.push(...enc.encode("GIF89a")); w16(w); w16(h); out.push(0xf7, 0, 0);
   out.push(...encoded[0].pal); // global table (first frame); every frame also carries its own
   out.push(0x21, 0xff, 11, ...enc.encode("NETSCAPE2.0"), 3, 1, 0, 0, 0);
-  const delay = Math.round(delayMs / 10);
-  encoded.forEach(({ indices, pal }) => {
-    out.push(0x21, 0xf9, 4, 0, delay & 255, delay >> 8, 0, 0);
-    out.push(0x2c); w16(0); w16(0); w16(w); w16(h); out.push(0x87); // local colour table, 256 entries
+  encoded.forEach(({ indices, pal }, n) => {
+    const f = items[n], delay = Math.round(f.delay / 10);
+    out.push(0x21, 0xf9, 4, 0x04, delay & 255, delay >> 8, 0, 0); // disposal 1: leave the picture in place
+    out.push(0x2c); w16(f.x); w16(f.y); w16(f.w); w16(f.h); out.push(0x87); // local colour table, 256 entries
     for (let i = 0; i < pal.length; i++) out.push(pal[i]);
     const { min, bytes } = lzw(indices);
     out.push(min);
