@@ -170,7 +170,7 @@ export function buildCards(D, name) {
   if (D.split.length || D.features.length) {
     const live = D.split.length && D.split[0][1] >= 50;
     cards.push({
-      alt: `${live ? "Mostly live" : "Mostly batch"}. Favourite features: ${D.features.join(", ")}.`, theme: "light",
+      alt: `${live ? "Mostly live" : "Mostly batch"}. Favorite features: ${D.features.join(", ")}.`, theme: "light",
       draw(c, A, o) {
         const fg = frame(c, A, o); eyebrow(c, "How you listened", 330, SECOND);
         let y = headline(c, D.split.length ? [live ? "Mostly" : "Mostly", live ? "~live." : "~batch."] : ["Your", "~toolkit."], 440, 150, fg, grad(c));
@@ -181,7 +181,7 @@ export function buildCards(D, name) {
           c.fillStyle = INK; c.font = `500 28px ${MONO}`; c.textAlign = "left"; c.fillText(`Streaming ${s}%`, 72, y + 92);
           c.textAlign = "right"; c.fillText(`Batch ${b}%`, W - 72, y + 92); c.textAlign = "left"; y += 170;
         }
-        if (D.features.length) { c.fillStyle = SECOND; c.font = `500 30px ${SANS}`; c.fillText("Your favourite features, most used first.", 72, y); chips(c, D.features, y + 80); }
+        if (D.features.length) { c.fillStyle = SECOND; c.font = `500 30px ${SANS}`; c.fillText("Your favorite features, most used first.", 72, y); chips(c, D.features, y + 80); }
       },
     });
   }

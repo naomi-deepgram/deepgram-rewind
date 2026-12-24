@@ -174,6 +174,7 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://x");
     let path = url.pathname;
+    if (path === "/healthz") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
     if (BASE && (path === BASE)) return redirect(res, `${BASE}/`);
     if (BASE && path.startsWith(`${BASE}/`)) path = path.slice(BASE.length);
     res.setHeader("X-Content-Type-Options", "nosniff");
