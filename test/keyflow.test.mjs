@@ -14,9 +14,10 @@ const fake = createServer((req, res) => {
   if (auth !== `Token ${GOOD}`) return send(401, { err_code: "INVALID_AUTH" });
   if (req.url.startsWith("/v1/projects/")) {
     if (req.url.includes("proj-denied")) return send(403, {});
-    return send(200, { results: [{ hours: 2, requests: 5, agent_hours: 0, tts_characters: 0, grouping: { start: "2026-03-01", models: ["nova-3"], method: "streaming", feature_set: "diarize", endpoint: "listen" } }] });
+    return send(200, { results: [{ hours: 2, requests: 5, agent_hours: 0, tts_characters: 0, grouping: { start: "2026-03-01", models: ["6b28e919-8427-4f32-9847-492e2efd7daf", "2187e11a-3532-4498-b076-81fa530bdd49"], method: "streaming", feature_set: "diarize", endpoint: "listen" } }] });
   }
   if (req.url === "/v1/projects") return send(200, { projects });
+  if (req.url.startsWith("/v1/models")) return send(200, { stt: [{ name: "nova-3", canonical_name: "nova-3", uuid: "6b28e919-8427-4f32-9847-492e2efd7daf" }] });
   send(404, {});
 });
 fake.listen(0); await once(fake, "listening");
@@ -54,9 +55,18 @@ test("several projects ask the user to choose", async () => {
 test("a key without usage access gets a scope hint", async () => {
   const r = await post({ key: GOOD, projectId: "proj-denied-1" });
   assert.equal(r.status, 403);
-  assert.match((await r.json()).error, /usage:read/);
+  assert.match((await r.json()).error, /Member role/);
 });
 test("the session endpoint stays empty in key mode", async () => {
   const r = await fetch("http://127.0.0.1:5199/api/rewind");
   assert.equal(r.status, 401);
+});
+
+test("model IDs become names, and unknown IDs become Custom model", async () => {
+  const r = await post({ key: GOOD, projectId: "proj-aaaa-1111" });
+  const { data } = await r.json();
+  const names = data.models.map((m) => m[0]);
+  assert.ok(names.includes("Nova-3"));
+  assert.ok(names.includes("Custom model"));
+  assert.ok(!names.some((n) => /[0-9a-f]{8}-/.test(n)));
 });

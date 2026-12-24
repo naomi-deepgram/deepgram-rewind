@@ -14,7 +14,29 @@ function topShares(map, n) {
   return out;
 }
 
-export function buildRewind({ year, byModel, byMethod, byFeature, byEndpoint, prev }) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// "nova-3" -> "Nova-3", "nova-2-medical" -> "Nova-2 Medical", "aura-2-zeus-en" -> "Aura-2 Zeus"
+export function prettyModel(raw) {
+  const parts = String(raw).trim().split(/[-_\s]+/).filter(Boolean);
+  if (parts.length > 2 && /^[a-z]{2}$/i.test(parts.at(-1))) parts.pop();
+  if (!parts.length) return "Custom model";
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+  let head = cap(parts.shift());
+  if (parts.length && /^\d+(\.\d+)?$/.test(parts[0])) head += "-" + parts.shift();
+  return [head, ...parts.map(cap)].join(" ");
+}
+
+// Model IDs come back from usage as UUIDs for many models. `names` maps uuid -> name.
+export function modelLabel(raw, names = {}) {
+  const key = String(raw);
+  if (names[key]) return prettyModel(names[key]);
+  if (UUID.test(key)) return "Custom model";
+  if (key === "unknown") return "Other models";
+  return prettyModel(key);
+}
+
+export function buildRewind({ year, byModel, byMethod, byFeature, byEndpoint, prev, names = {} }) {
   const hours = sum(byModel, "hours");
   const requests = sum(byModel, "requests");
 
@@ -29,7 +51,8 @@ export function buildRewind({ year, byModel, byMethod, byFeature, byEndpoint, pr
   const models = new Map();
   for (const r of byModel) {
     for (const m of r.grouping?.models?.length ? r.grouping.models : ["unknown"]) {
-      models.set(m, (models.get(m) ?? 0) + (Number(r.requests) || 0));
+      const label = modelLabel(m, names);
+      models.set(label, (models.get(label) ?? 0) + (Number(r.requests) || 0));
     }
   }
 

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createSign } from "node:crypto";
-import { buildRewind } from "../src/aggregate.mjs";
+import { buildRewind, prettyModel } from "../src/aggregate.mjs";
 import { verifyJwt } from "../src/jwt.mjs";
 
 const row = (start, hours, requests, g = {}) => ({ hours, requests, agent_hours: 0, tts_characters: 0, grouping: { start, ...g } });
@@ -18,7 +18,7 @@ test("aggregates months, shares, growth", () => {
   assert.equal(r.hours, 50);
   assert.equal(r.peakMonth, "Mar");
   assert.equal(r.months[2], 100);
-  assert.deepEqual(r.models[0], ["nova-3", 80]);
+  assert.deepEqual(r.models[0], ["Nova-3", 80]);
   assert.deepEqual(r.split, [["Streaming", 60], ["Batch", 40]]);
   assert.equal(r.features[0], "diarize");
   assert.equal(r.growth, 100);
@@ -39,4 +39,11 @@ test("jwt verification checks signature, audience and nonce", () => {
   assert.throws(() => verifyJwt(mk(c), jwks, { issuer: "i", audience: "x" }), /audience/);
   assert.throws(() => verifyJwt(mk(c), jwks, { issuer: "i", audience: "a", nonce: "z" }), /nonce/);
   assert.throws(() => verifyJwt(mk(c).slice(0, -4) + "AAAA", jwks, { issuer: "i", audience: "a" }), /signature/);
+});
+
+test("prettyModel", () => {
+  assert.equal(prettyModel("nova-3"), "Nova-3");
+  assert.equal(prettyModel("nova-2-medical"), "Nova-2 Medical");
+  assert.equal(prettyModel("aura-2-zeus-en"), "Aura-2 Zeus");
+  assert.equal(prettyModel("flux"), "Flux");
 });

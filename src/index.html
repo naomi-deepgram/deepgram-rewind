@@ -1,147 +1,186 @@
-<!DOCTYPE html>
-<html lang="en"><head><title>Deepgram Rewind</title>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Work+Sans:wght@400;500;600;700&display=swap">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deepgram Rewind</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Your year of voice on Deepgram, by the numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Work+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-/* Light-mode values from deepgram/design-system design-tokens. Swap for @deepgram/design-tokens/tokens.css when Artifactory is reachable. */
-:root{
- --dg-background-canvas:#f7f7f7;--dg-background-default:#ffffff;--dg-background-subtle:#eeeeee;
- --dg-background-inverse:#0a0a0a;--dg-foreground-on-inverse:#fcfaf8;
- --dg-foreground-primary:#1d1d1d;--dg-foreground-secondary:#666666;
- --dg-border-subtle:#eeeeee;--dg-border-default:#b8b8b8;
- --dg-background-action:#e042ff;--dg-foreground-on-action:#000000;
- --dg-background-info-subtle:#ecf3fa;--dg-foreground-danger:#eb2a2e;
- --dg-chart-1:#00b2ff;--dg-chart-2:#7f39ff;--dg-chart-3:#27a100;--dg-chart-4:#039e7e;--dg-chart-5:#f06400;
- --dg-radius-xl:24px;--dg-radius-full:999px;--dg-radius-xs:4px;--dg-shadow-md:0 8px 24px rgba(0,0,0,.08);
- --font-body:'Work Sans',system-ui,sans-serif;--font-mono:'Azeret Mono',ui-monospace,monospace;
-}
+:root{--dg-background-action:#e042ff;--dg-background-canvas:#f7f7f7;--dg-background-default:#fff;--dg-background-subtle:#eee;--dg-background-inverse:#0a0a0a;--dg-border-default:#b8b8b8;--dg-border-subtle:#e4e4e4;--dg-foreground-primary:#1d1d1d;--dg-foreground-secondary:#666;--dg-foreground-danger:#eb2a2e;--dg-foreground-on-action:#000;--dg-led:#7f39ff;--dg-glass:#00b2ff;
+--font-sans:"Work Sans",system-ui,sans-serif;--font-mono:"Azeret Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--dg-background-canvas);color:var(--dg-foreground-primary);font:400 16px/1.5 var(--font-body);min-height:100vh;display:flex;flex-direction:column;align-items:center}
-header{width:100%;max-width:560px;padding:20px 16px 8px;display:flex;justify-content:space-between;align-items:center}
-header img{height:22px;display:block}
-.tag{font:500 12px var(--font-mono);text-transform:uppercase;color:var(--dg-foreground-secondary);letter-spacing:.06em}
-.bar{width:100%;max-width:560px;display:flex;gap:6px;padding:0 16px;min-height:4px}
-.bar i{flex:1;height:4px;border-radius:var(--dg-radius-full);background:var(--dg-background-subtle)}
-.bar i.on{background:var(--dg-foreground-primary)}
-main{width:100%;max-width:560px;padding:16px;flex:1;display:flex}
-.card{flex:1;background:var(--dg-background-default);border:1px solid var(--dg-border-subtle);border-radius:var(--dg-radius-xl);box-shadow:var(--dg-shadow-md);padding:32px 24px;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:480px}
-.card.hero{background:var(--dg-background-inverse);color:var(--dg-foreground-on-inverse)}
-.card.hero img{height:26px;align-self:flex-start;margin-bottom:8px}
-.eyebrow{font:500 12px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dg-foreground-secondary)}
-.hero .eyebrow{color:#b8b8b8}
-h1,h2{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05}
-h1{font-size:clamp(40px,12vw,64px)}h2{font-size:clamp(28px,8vw,40px)}
-.big{font:700 clamp(56px,18vw,96px)/1 var(--font-body);letter-spacing:-.04em;overflow-wrap:anywhere}
-.accent{color:var(--dg-background-action)}
-p{margin:0;color:var(--dg-foreground-secondary)}.hero p{color:#b8b8b8}
-.err{color:var(--dg-foreground-danger);font-weight:500}
-.rows{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:12px;font-size:14px}
-.row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .t{height:12px;background:var(--dg-background-subtle);border-radius:var(--dg-radius-full);overflow:hidden}
-.row .t b{display:block;height:100%;border-radius:var(--dg-radius-full)}
-.row span:last-child{font:500 13px var(--font-mono);color:var(--dg-foreground-secondary)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--dg-background-info-subtle);border-radius:var(--dg-radius-full);padding:6px 14px;font:500 13px var(--font-mono)}
-.months{display:flex;align-items:flex-end;gap:6px;height:140px}
-.months div{flex:1;border-radius:var(--dg-radius-xs) var(--dg-radius-xs) 0 0;background:var(--dg-chart-1)}
-.months div.peak{background:var(--dg-background-action)}
-.labels{display:flex;gap:6px;font:400 11px var(--font-mono);color:var(--dg-foreground-secondary)}.labels span{flex:1;text-align:center}
-nav{width:100%;max-width:560px;padding:0 16px 24px;display:flex;gap:12px}
-button,a.btn{font:500 14px var(--font-mono);border-radius:var(--dg-radius-full);padding:12px 20px;border:1px solid var(--dg-border-default);background:var(--dg-background-default);color:var(--dg-foreground-primary);cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
-.primary{flex:1;background:var(--dg-background-action)!important;border-color:var(--dg-background-action)!important;color:var(--dg-foreground-on-action)!important}
-.actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-button:focus-visible,a.btn:focus-visible{outline:2px solid var(--dg-foreground-primary);outline-offset:2px}
+html{background:var(--dg-background-canvas)}
+body{margin:0;min-height:100vh;color:var(--dg-foreground-primary);font:400 17px/1.55 var(--font-sans);background:
+ radial-gradient(900px 560px at 100% -8%,rgba(224,66,255,.20),transparent 70%),
+ radial-gradient(800px 600px at -10% 105%,rgba(0,178,255,.18),transparent 70%),
+ radial-gradient(600px 500px at 105% 90%,rgba(127,57,255,.10),transparent 70%),var(--dg-background-canvas);background-attachment:fixed}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--dg-led);outline-offset:3px;border-radius:6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1040px;margin:0 auto;padding:22px 20px}
+header img{height:26px;display:block}
+.tag{font:500 12px var(--font-mono);letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--dg-border-default);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.6)}
+main{max-width:1040px;margin:0 auto;padding:8px 20px 56px}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0}
+h1{font-size:clamp(44px,8vw,84px)}
+h2{font-size:clamp(28px,4vw,40px)}
+.grad{background:linear-gradient(90deg,var(--dg-background-action),var(--dg-led));-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dg-foreground-secondary);margin:0 0 14px}
+.lede{font-size:clamp(18px,2.2vw,22px);color:var(--dg-foreground-secondary);max-width:34em;margin:20px 0 0}
+.hidden{display:none!important}
+/* gate */
+.gate{display:grid;gap:36px;grid-template-columns:1fr;padding-top:24px}
+@media(min-width:900px){.gate{grid-template-columns:1.1fr .9fr;align-items:start;gap:56px;padding-top:56px}}
+.panel{background:var(--dg-background-default);border:1px solid var(--dg-border-subtle);border-radius:24px;padding:28px;box-shadow:0 24px 60px -30px rgba(29,29,29,.28)}
+.steps{margin:0 0 22px;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:16px}
+.steps li:before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--dg-background-action);color:var(--dg-foreground-on-action);font:500 13px var(--font-mono)}
+code,kbd{font:500 .88em var(--font-mono);background:var(--dg-background-subtle);padding:2px 6px;border-radius:6px}
+label{display:block;font:500 13px var(--font-mono);letter-spacing:.04em;margin-bottom:6px}
+input,select,textarea{width:100%;font:400 16px var(--font-mono);color:inherit;background:var(--dg-background-default);border:1px solid var(--dg-border-default);border-radius:12px;padding:13px 14px}
+textarea{font:400 15px/1.5 var(--font-sans);resize:vertical;min-height:96px}
+.field{margin-bottom:14px}
+details{margin:0 0 14px}summary{cursor:pointer;font:500 13px var(--font-mono)}
+.btn,button{font:500 14px var(--font-mono);letter-spacing:.02em;border:1px solid var(--dg-foreground-primary);background:var(--dg-background-default);color:var(--dg-foreground-primary);border-radius:999px;padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover,button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(29,29,29,.5)}
 button:disabled{opacity:.4;cursor:default}
-.note{font:400 12px var(--font-mono);color:var(--dg-foreground-secondary);text-align:center;padding:0 16px 16px}
-.field{display:grid;gap:6px;text-align:left}
-label{font:500 12px var(--font-mono);color:var(--dg-foreground-secondary)}
-input[type=password],input[type=text]{font:400 15px var(--font-mono);padding:12px 14px;border:1px solid var(--dg-border-default);border-radius:var(--dg-radius-xs);background:var(--dg-background-default);color:var(--dg-foreground-primary);width:100%;box-sizing:border-box}
-input:focus-visible,select:focus-visible{outline:2px solid var(--dg-foreground-primary);outline-offset:2px}
-select{font:400 15px var(--font-mono);padding:12px 14px;border:1px solid var(--dg-border-default);border-radius:var(--dg-radius-xs);background:var(--dg-background-default);color:var(--dg-foreground-primary);width:100%}
-details{font-size:13px;color:var(--dg-foreground-secondary)}summary{cursor:pointer;font:500 12px var(--font-mono)}
-.link{background:none;border:0;padding:0;text-decoration:underline;color:var(--dg-foreground-secondary);font:500 12px var(--font-mono)}
-.hidden{display:none}
+.primary{background:var(--dg-background-action);border-color:var(--dg-background-action);color:var(--dg-foreground-on-action);font-weight:500}
+.wide{width:100%;padding:15px 20px;font-size:15px}
+.link{background:none;border:0;padding:0;text-decoration:underline;border-radius:0;color:var(--dg-foreground-secondary);font:500 13px var(--font-mono)}
+.link:hover{transform:none;box-shadow:none}
+.small{font-size:14px;color:var(--dg-foreground-secondary)}
+.err{color:var(--dg-foreground-danger);font-weight:500;margin:0 0 14px}
+/* deck */
+.deck{display:grid;gap:32px;grid-template-columns:1fr;justify-items:center;padding-top:8px}
+@media(min-width:900px){.deck{grid-template-columns:minmax(0,440px) minmax(0,1fr);justify-items:stretch;align-items:start;gap:56px}}
+.stagewrap{width:100%;max-width:440px;margin:0 auto}
+#stage{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:24px;box-shadow:0 40px 80px -36px rgba(29,29,29,.45),0 0 0 1px rgba(29,29,29,.06);touch-action:pan-y}
+#stage.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:6px;margin:16px 0}
+.dots i{flex:1;height:5px;border-radius:3px;background:var(--dg-border-subtle);transition:background .3s}
+.dots i.on{background:linear-gradient(90deg,var(--dg-background-action),var(--dg-led))}
+.nav{display:flex;gap:10px}.nav button{flex:1}
+.share h2{margin-bottom:10px}
+.share .lede{margin-top:0;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.status{min-height:1.5em;font:500 13px var(--font-mono);color:var(--dg-foreground-secondary)}
+.fine{margin-top:22px}
+@media(prefers-reduced-motion:reduce){#stage.pop{animation:none}*{transition:none!important}}
 </style></head>
 <body>
-<header><img src="wordmark.svg" alt="Deepgram"><span class="tag" id="tag">Rewind</span></header>
-<div class="bar" id="bar"></div>
-<main><section class="card" id="card" aria-live="polite"></section></main>
-<nav id="nav" class="hidden"><button id="prev">Back</button><button class="primary" id="next">Next</button></nav>
-<div class="note" id="note"></div>
-<script>
+<header><a href="./" aria-label="Deepgram Rewind"><img src="wordmark.svg" alt="Deepgram"></a><span class="tag">Rewind 2026</span></header>
+<main id="main"></main>
+<script type="module">
+import {buildCards,loadAssets,renderTo,W,H,LINK} from './cards.js';
+import {makeZip,makeGif} from './export.js';
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
-const COLORS=['--dg-chart-1','--dg-chart-2','--dg-chart-3','--dg-chart-5','--dg-chart-4'];
-const MN=['J','F','M','A','M','J','J','A','S','O','N','D'];
-const SAMPLE={year:2026,hours:12840,requests:1900000,peakMonth:'Oct',growth:212,firstDay:'2024-03-04',
- models:[['nova-3',58],['flux',21],['aura-2',13],['other',8]],split:[['Streaming',64],['Batch',36]],
- features:['smart_format','diarize','keyterm','redact','utterances'],months:[18,22,25,31,38,44,52,60,71,100,86,92]};
-
-const bars=rows=>'<div class="rows">'+rows.map((r,i)=>`<div class="row"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="t"><b style="width:${Number(r[1])}%;background:var(${COLORS[i%COLORS.length]})"></b></div><span>${Number(r[1])}%</span></div>`).join('')+'</div>';
-const mon=d=>d?new Date(d+'T00:00:00').toLocaleString('en-US',{month:'short',year:'numeric'}):'';
-
-function deck(D,name){
- const s=[];
- s.push({hero:1,h:`<img src="wordmark.svg?tone=light" alt="Deepgram"><div class="eyebrow">Your ${D.year} on Deepgram</div><h1>${name?esc(name)+', here':'Here'}'s your <span class="accent">Rewind</span>.</h1><p>A year of voice, by the numbers. Tap next.</p>`});
- if(D.hours<=0&&!D.requests){s.push({h:`<div class="eyebrow">Quiet so far</div><h2>No usage yet in ${D.year}.</h2><p>Make a few requests in this project and check back. Your Rewind builds from real usage.</p>`});return s}
- s.push({h:`<div class="eyebrow">Audio processed</div><div class="big">${fmt(D.hours)}</div><h2>hours of speech.</h2><p>That is about ${fmt(Math.round(D.hours/9))} audiobooks, listened to end to end.</p>`});
- if(D.peakMonth)s.push({h:`<div class="eyebrow">Your busiest month</div><div class="months">${D.months.map((v,i)=>`<div class="${D.months.indexOf(Math.max(...D.months))===i?'peak':''}" style="height:${Math.max(v,2)}%"></div>`).join('')}</div><div class="labels">${MN.map(m=>`<span>${m}</span>`).join('')}</div><h2>${esc(D.peakMonth)} was your loudest.</h2><p>${fmt(D.requests)} requests across the year.</p>`});
- if(D.models.length)s.push({h:`<div class="eyebrow">Your top models</div><h2>${esc(D.models[0][0])} carried the year.</h2>${bars(D.models)}<p>Share of requests.</p>`});
- if(D.split.length||D.features.length)s.push({h:`<div class="eyebrow">How you listened</div><h2>${D.split.length&&D.split[0][1]>=50?'Mostly live.':'Mostly batch.'}</h2>${D.split.length?bars(D.split):''}${D.features.length?`<div class="chips">${D.features.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div><p>Your favorite features, most used first.</p>`:''}`});
- const since=D.firstDay?`With us since ${mon(D.firstDay)}. `:'';
- s.push({h:D.growth!==null&&D.growth>0?`<div class="eyebrow">Growth</div><div class="big accent">+${fmt(D.growth)}%</div><h2>more audio than last year.</h2><p>${since}Thank you for building on Deepgram.</p>`:`<div class="eyebrow">Thank you</div><h2>Thank you for building on Deepgram.</h2><p>${since}We cannot wait to hear what you build next.</p>`});
- return s;
-}
-
-const $=id=>document.getElementById(id);
-let S=[],i=0;
-function show(n){i=Math.max(0,Math.min(S.length-1,n));$('card').className='card'+(S[i].hero?' hero':'');$('card').innerHTML=S[i].h;
- $('bar').innerHTML=S.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');$('prev').disabled=i==0;$('next').textContent=i==S.length-1?'Start over':'Next'}
-function play(D,name,tag,note){S=deck(D,name);$('tag').textContent=tag;$('note').innerHTML=note;$('nav').classList.remove('hidden');show(0)}
-$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i==S.length-1?0:i+1);
-addEventListener('keydown',e=>{if(S.length){if(e.key=='ArrowRight')$('next').click();if(e.key=='ArrowLeft')$('prev').click()}});
+const main=$('main');
+let assets=null;
 
 function gate(st,error,keep){
- S=[];$('nav').classList.add('hidden');$('bar').innerHTML='';$('card').className='card';$('tag').textContent='Rewind';
- $('card').innerHTML=`<div class="eyebrow">Deepgram Rewind</div><h2>Your year in voice.</h2><p>Paste a Deepgram API key and we will turn your ${new Date().getFullYear()} usage into a short deck of cards. We use the key once to read usage, and we do not keep it.</p>
- <form id="kf" class="actions" autocomplete="off">
-  <div class="field"><label for="key">API key</label><input id="key" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste your key" aria-describedby="khelp"></div>
-  <details id="pd"><summary>Know your project ID?</summary><div class="field" style="margin-top:8px"><label for="pid">Project ID (optional)</label><input id="pid" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to find it for you"></div></details>
-  <p id="khelp" style="font-size:13px">In <a href="https://console.deepgram.com" target="_blank" rel="noopener">Console</a>, create a key with the <code>usage:read</code> scope and a short expiry. Delete it once your Rewind is built.</p>
+ const year=new Date().getFullYear();
+ main.innerHTML=`<section class="gate">
+ <div><p class="eyebrow">Deepgram Rewind</p><h1>Your ${year} on Deepgram, <span class="grad">rewound.</span></h1>
+ <p class="lede">Paste an API key and we will turn your usage into a short set of cards you can download and share. We use the key once to read your numbers, and we do not keep it.</p></div>
+ <form id="kf" class="panel" autocomplete="off">
+  <p class="eyebrow">Before you start</p>
+  <ol class="steps">
+   <li><span>In <a href="https://console.deepgram.com" target="_blank" rel="noopener">Console</a>, open your project and go to <b>API Keys</b>, then <b>Create a New API Key</b>.</span></li>
+   <li><span>Under <b>Change role</b>, choose <b>Member</b>. Member lets the key view usage. Default can't, and Admin and Owner give more access than we need.</span></li>
+   <li><span>Set a short expiry. An hour is plenty.</span></li>
+   <li><span>Create the key, copy it, and paste it here. Delete it in Console when you are done.</span></li>
+  </ol>
+  <div class="field"><label for="key">API key</label><input id="key" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste your key"></div>
+  <details id="pd"><summary>Know your project ID?</summary><div class="field" style="margin-top:10px"><label for="pid">Project ID (optional)</label><input id="pid" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank and we will find it"></div></details>
   ${error?`<p class="err" role="alert">${esc(error)}</p>`:''}
-  <button class="primary" id="go" type="submit">Build my Rewind</button>
-  <button type="button" id="demo">See a sample Rewind</button>
-  ${st.configured?'<a class="btn" href="auth/login">Sign in with Deepgram</a>':''}
- </form>`;
+  <button class="primary wide" type="submit">Build my Rewind</button>
+  ${st.configured?'<p style="margin:12px 0 0"><a class="btn wide" href="auth/login">Sign in with Deepgram</a></p>':''}
+ </form></section>`;
  if(keep){$('pd').open=Boolean(keep.projectId||keep.open);$('pid').value=keep.projectId||''}
- $('demo').onclick=()=>play(SAMPLE,'Acme Voice','Sample data','Sample numbers for design review. Not your usage.');
- $('kf').onsubmit=async e=>{e.preventDefault();await submit($('key').value,$('pid').value.trim(),st)};
- $('note').textContent='';
+ $('kf').onsubmit=e=>{e.preventDefault();const k=$('key').value;$('key').value='';submit(k,$('pid').value.trim(),st)};
 }
+function working(){main.innerHTML=`<section class="gate"><div><p class="eyebrow">Working</p><h1>Building your <span class="grad">Rewind.</span></h1><p class="lede" role="status">Reading your usage. This takes a few seconds.</p></div></section>`}
 async function submit(key,projectId,st){
- $('card').innerHTML=`<div class="eyebrow">Working</div><h2>Building your Rewind.</h2><p>Reading your usage. This takes a few seconds.</p>`;
+ working();
  let r,j;
  try{r=await fetch('api/rewind',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,projectId})});j=await r.json()}
  catch{return gate(st,'We could not reach the server. Please try again.',{projectId})}
  if(j.choose)return pick(key,j.choose,st);
  if(!r.ok||!j.data)return gate(st,j.error||'Something went wrong. Please try again.',{projectId:j.needProject?'':projectId,open:j.needProject});
- play(j.data,j.name,'Your usage','Built from your Deepgram usage. We did not keep your key. <button class="link" id="again">Start over</button>');
- $('again').onclick=()=>gate(st);
+ play(j.data,j.name,st);
 }
 function pick(key,projects,st){
- $('card').innerHTML=`<div class="eyebrow">One more thing</div><h2>Which project?</h2><p>Your key can see ${projects.length} projects. Pick the one to rewind.</p>
- <form id="pf" class="actions"><div class="field"><label for="sel">Project</label><select id="sel">${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
- <button class="primary" type="submit">Build my Rewind</button><button type="button" class="link" id="back">Back</button></form>`;
+ main.innerHTML=`<section class="gate"><div><p class="eyebrow">One more thing</p><h1>Which <span class="grad">project?</span></h1><p class="lede">Your key can see ${projects.length} projects. Pick the one you want to rewind.</p></div>
+ <form id="pf" class="panel"><div class="field"><label for="sel">Project</label><select id="sel">${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+ <button class="primary wide" type="submit">Build my Rewind</button><p style="margin:14px 0 0"><button type="button" class="link" id="back">Back</button></p></form></section>`;
  $('pf').onsubmit=e=>{e.preventDefault();submit(key,$('sel').value,st)};
  $('back').onclick=()=>gate(st);
 }
+
+// ---- deck ----
+let cards=[],cur=0,D=null;
+const postText=()=>D.hours>0?`I put ${fmt(D.hours)} hours of audio through Deepgram in ${D.year}${D.growth>0?`, up ${fmt(D.growth)}% on last year`:''}. Here is my Deepgram Rewind. Make yours at https://${LINK}`:`Here is my Deepgram Rewind for ${D.year}. Make yours at https://${LINK}`;
+const fname=(c,ext)=>`deepgram-rewind-${D.year}-${String(c.index+1).padStart(2,'0')}.${ext}`;
+const blobOf=c=>new Promise(res=>{const cv=document.createElement('canvas');renderTo(cv,c,assets);cv.toBlob(res,'image/png')});
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+const say=t=>{$('status').textContent=t};
+
+async function play(data,name){
+ D=data;main.innerHTML=`<p class="eyebrow">Loading</p>`;
+ assets??=await loadAssets();
+ cards=buildCards(D,name);cur=0;
+ main.innerHTML=`<section class="deck">
+ <div class="stagewrap"><canvas id="stage" role="img"></canvas><div class="dots" id="dots"></div>
+  <div class="nav"><button id="prev">Back</button><button class="primary" id="next">Next</button></div></div>
+ <div class="share"><p class="eyebrow">Share your Rewind</p><h2>Show your year <span class="grad">off.</span></h2>
+  <p class="lede">Download your cards, then post them with a few words about what you built. We would love to see it.</p>
+  <div class="field" style="margin-top:20px"><label for="post">Your post</label><textarea id="post"></textarea></div>
+  <div class="row"><button class="primary" id="dlOne">Download this card</button><button id="dlZip">All cards (ZIP)</button><button id="dlGif">Animated GIF</button></div>
+  <div class="row"><button id="shNative" class="hidden">Share…</button><button id="shX">Post on X</button><button id="shLi">LinkedIn</button><button id="shBs">Bluesky</button><button id="shCopy">Copy text</button></div>
+  <p class="status" id="status" role="status"></p>
+  <p class="small fine">Posting links can't attach images, so download your cards first and add them to your post. Built from your Deepgram usage. We did not keep your key. Delete it in Console if you have not already. <button class="link" id="again">Start over</button></p>
+ </div></section>`;
+ $('post').value=postText();
+ $('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur==cards.length-1?0:cur+1);
+ $('again').onclick=()=>{cards=[];D=null;gate({configured:false})};
+ $('dlOne').onclick=async()=>{const b=await blobOf(cards[cur]);save(b,fname(cards[cur],'png'));say('Saved this card.')};
+ $('dlZip').onclick=async()=>{say('Packing your cards…');const files=[];for(const c of cards){const b=await blobOf(c);files.push({name:fname(c,'png'),data:new Uint8Array(await b.arrayBuffer())})}save(makeZip(files),`deepgram-rewind-${D.year}.zip`);say('Saved your ZIP.')};
+ $('dlGif').onclick=async()=>{
+  say('Making your GIF. This can take a few seconds…');await new Promise(r=>setTimeout(r,30));
+  const gw=540,gh=675,frames=[];const src=document.createElement('canvas'),small=document.createElement('canvas');small.width=gw;small.height=gh;const sc=small.getContext('2d',{willReadFrequently:true});
+  for(const c of cards){renderTo(src,c,assets);sc.drawImage(src,0,0,gw,gh);frames.push(sc.getImageData(0,0,gw,gh).data.slice());await new Promise(r=>setTimeout(r));}
+  save(makeGif(frames,gw,gh,2200),`deepgram-rewind-${D.year}.gif`);say('Saved your GIF.')};
+ const url=`https://${LINK}`,txt=()=>$('post').value.trim();
+ $('shX').onclick=()=>open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt())}`,'_blank','noopener');
+ $('shBs').onclick=()=>open(`https://bsky.app/intent/compose?text=${encodeURIComponent(txt())}`,'_blank','noopener');
+ $('shLi').onclick=async()=>{try{await navigator.clipboard.writeText(txt());say('Text copied. Paste it into your LinkedIn post.')}catch{say('LinkedIn opens a blank post. Copy your text first.')}open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,'_blank','noopener')};
+ $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt());say('Copied.')}catch{say('Select the text above and copy it.')}};
+ if(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]})){
+  $('shNative').classList.remove('hidden');
+  $('shNative').onclick=async()=>{try{const files=[];for(const c of cards){const b=await blobOf(c);files.push(new File([b],fname(c,'png'),{type:'image/png'}))}await navigator.share({text:txt(),files})}catch(e){if(e.name!=='AbortError')say('Sharing did not work here. Download the cards instead.')}}}
+ const st=$('stage');let x0=null;
+ st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1))});
+ st.addEventListener('click',e=>{const r=st.getBoundingClientRect();show(cur+(e.clientX-r.left>r.width/2?1:-1))});
+ show(0,true);
+}
+function show(n,first){
+ cur=Math.max(0,Math.min(cards.length-1,n));const c=cards[cur],st=$('stage');
+ renderTo(st,c,assets);st.setAttribute('aria-label',`Card ${cur+1} of ${cards.length}. ${c.alt}`);
+ if(!first){st.classList.remove('pop');void st.offsetWidth}st.classList.add('pop');
+ $('dots').innerHTML=cards.map((_,k)=>`<i class="${k<=cur?'on':''}"></i>`).join('');
+ $('prev').disabled=cur==0;$('next').textContent=cur==cards.length-1?'Start over':'Next';
+}
+addEventListener('keydown',e=>{if(!cards.length||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key=='ArrowRight')show(cur+1);if(e.key=='ArrowLeft')show(cur-1)});
+
 (async()=>{
  const err=new URLSearchParams(location.search).get('error');
  let st={configured:false,signedIn:false};
  try{st=await (await fetch('api/status')).json()}catch{}
- if(st.signedIn){const r=await (await fetch('api/rewind')).json();return play(r.data,r.name,'Your usage','Built from your Deepgram usage. <a href="auth/logout">Sign out</a>')}
- if(location.search.includes('demo'))return play(SAMPLE,'Acme Voice','Sample data','Sample numbers for design review. Not your usage.');
+ if(st.signedIn){const r=await (await fetch('api/rewind')).json();return play(r.data,r.name)}
  gate(st,err);
 })();
 </script></body></html>

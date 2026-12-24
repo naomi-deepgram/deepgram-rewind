@@ -40,20 +40,33 @@ async function dg(path, key) {
   return r.json();
 }
 
+// uuid -> model name, from the public models list and the project's own (custom) models. Best effort.
+async function modelNames(projectId, key) {
+  const names = {};
+  const add = (list) => { for (const m of list ?? []) if (m?.uuid) names[m.uuid] = m.canonical_name ?? m.name ?? ""; };
+  const [pub, mine] = await Promise.allSettled([
+    dg("/v1/models?include_outdated=true", key),
+    dg(`/v1/projects/${encodeURIComponent(projectId)}/models?include_outdated=true`, key),
+  ]);
+  for (const r of [pub, mine]) if (r.status === "fulfilled") { add(r.value.stt); add(r.value.tts); }
+  return names;
+}
+
 async function compile(projectId, key) {
   const year = new Date().getFullYear();
   const today = new Date().toISOString().slice(0, 10);
   const q = (start, end, extra = "") => `/v1/projects/${encodeURIComponent(projectId)}/usage/breakdown?start=${start}&end=${end}${extra}`;
   const cur = [`${year}-01-01`, today < `${year}-12-31` ? today : `${year}-12-31`];
   const prevRange = [`${year - 1}-01-01`, `${year - 1}-12-31`];
-  const [byModel, byMethod, byFeature, byEndpoint, prev] = await Promise.all([
+  const [byModel, byMethod, byFeature, byEndpoint, prev, names] = await Promise.all([
     dg(q(...cur, "&grouping=models"), key),
     dg(q(...cur, "&grouping=method"), key),
     dg(q(...cur, "&grouping=feature_set"), key),
     dg(q(...cur, "&grouping=endpoint"), key),
     dg(q(...prevRange), key),
+    modelNames(projectId, key),
   ]);
-  return buildRewind({ year, byModel: byModel.results, byMethod: byMethod.results, byFeature: byFeature.results, byEndpoint: byEndpoint.results, prev: prev.results });
+  return buildRewind({ year, byModel: byModel.results, byMethod: byMethod.results, byFeature: byFeature.results, byEndpoint: byEndpoint.results, prev: prev.results, names });
 }
 
 // ---- Paste-an-API-key flow -------------------------------------------------
@@ -101,7 +114,7 @@ async function fromKey(req, res) {
   } catch (e) {
     console.error("key flow failed:", e.status ?? "", e.path ?? e.message);
     if (e.status === 401) return json(res, 401, { error: "Deepgram did not accept that key. Check it has not expired." });
-    if (e.status === 403) return json(res, 403, { error: "This key cannot read usage for that project. Create one with the usage:read scope." });
+    if (e.status === 403) return json(res, 403, { error: "This key cannot read usage for that project. Create a new key with the Member role." });
     if (e.status === 404) return json(res, 404, { error: "We could not find that project. Check the project ID." });
     return json(res, 502, { error: "We could not build your Rewind. Please try again." });
   }
@@ -183,6 +196,10 @@ createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" });
       return res.end(svg);
     }
+    if (path === "/cards.js" || path === "/export.js") {
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(await readFile(here(`../public${path}`)));
+    }
     if (path === "/") {
       res.writeHead(200, { "Content-Type": files["/"][1], "Cache-Control": "no-store" });
       return res.end(await readFile(here("index.html")));
@@ -192,4 +209,4 @@ createServer(async (req, res) => {
     console.error(e);
     json(res, 500, { error: "Something went wrong" });
   }
-}).listen(PORT, env.HOST ?? "0.0.0.0", () => console.log(`Rewind on :${PORT}${BASE} (sign-in ${CLIENT_SECRET ? "configured" : "not configured: sample mode only"})`));
+}).listen(PORT, env.HOST ?? "0.0.0.0", () => console.log(`Rewind on :${PORT}${BASE} (sign-in ${CLIENT_SECRET ? "configured" : "not configured: key mode only"})`));
