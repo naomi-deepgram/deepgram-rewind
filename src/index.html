@@ -150,7 +150,7 @@ async function play(data,name){
  $('dlZip').onclick=async()=>{say('Packing your cards…');const files=[];for(const c of cards){const b=await blobOf(c);files.push({name:fname(c,'png'),data:new Uint8Array(await b.arrayBuffer())})}save(makeZip(files),`deepgram-rewind-${D.year}.zip`);say('Saved your ZIP.')};
  $('dlGif').onclick=async()=>{
   say('Making your GIF. This can take a few seconds…');await new Promise(r=>setTimeout(r,30));
-  const gw=540,gh=675,frames=[];const src=document.createElement('canvas'),small=document.createElement('canvas');small.width=gw;small.height=gh;const sc=small.getContext('2d',{willReadFrequently:true});
+  const gw=720,gh=900,frames=[];const src=document.createElement('canvas'),small=document.createElement('canvas');small.width=gw;small.height=gh;const sc=small.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';
   for(const c of cards){renderTo(src,c,assets);sc.drawImage(src,0,0,gw,gh);frames.push(sc.getImageData(0,0,gw,gh).data.slice());await new Promise(r=>setTimeout(r));}
   save(makeGif(frames,gw,gh,2200),`deepgram-rewind-${D.year}.gif`);say('Saved your GIF.')};
  const url=`https://${LINK}`,txt=()=>$('post').value.trim();

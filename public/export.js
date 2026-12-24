@@ -27,19 +27,69 @@ export function makeZip(files) { // files: [{ name, data: Uint8Array }]
 }
 
 // ---- GIF ----
-// Fixed 6x7x6 colour cube (252 colours) with ordered dithering: fast, and the flat brand colours stay clean.
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function quantize(rgba, w, h) {
-  const out = new Uint8Array(w * h);
-  for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) {
-    const t = (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.47);
-    const i = p * 4;
-    const r = Math.max(0, Math.min(5, Math.round(rgba[i] / 51 + t * 0.9)));
-    const g = Math.max(0, Math.min(6, Math.round(rgba[i + 1] / 42.5 + t * 0.9)));
-    const b = Math.max(0, Math.min(5, Math.round(rgba[i + 2] / 51 + t * 0.9)));
-    out[p] = r * 42 + g * 6 + b;
+// Each frame gets its own 256-colour palette (median cut on a 15-bit histogram), then
+// serpentine Floyd-Steinberg dithering. Smooth gradients stay smooth; flat brand colours stay exact.
+function buildPalette(rgba, n = 256) {
+  const cnt = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    cnt[k]++; sr[k] += r; sg[k] += g; sb[k] += b;
   }
-  return out;
+  const all = []; for (let k = 0; k < 32768; k++) if (cnt[k]) all.push(k);
+  const chan = [(k) => k >> 10, (k) => (k >> 5) & 31, (k) => k & 31];
+  const info = (keys) => {
+    let pop = 0; const lo = [31, 31, 31], hi = [0, 0, 0];
+    for (const k of keys) { pop += cnt[k]; for (let c = 0; c < 3; c++) { const v = chan[c](k); if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; } }
+    let axis = 0, range = -1; for (let c = 0; c < 3; c++) if (hi[c] - lo[c] > range) { range = hi[c] - lo[c]; axis = c; }
+    return { keys, pop, axis, range, score: keys.length > 1 ? range * Math.sqrt(pop) : -1 };
+  };
+  const boxes = [info(all)];
+  while (boxes.length < n) {
+    let bi = -1, best = 0; boxes.forEach((b, i) => { if (b.score > best) { best = b.score; bi = i; } });
+    if (bi < 0) break;
+    const b = boxes[bi], f = chan[b.axis]; b.keys.sort((x, y) => f(x) - f(y));
+    let acc = 0, cut = 0; const half = b.pop / 2;
+    for (; cut < b.keys.length - 1; cut++) { acc += cnt[b.keys[cut]]; if (acc >= half) break; }
+    cut = Math.min(Math.max(cut + 1, 1), b.keys.length - 1);
+    boxes.splice(bi, 1, info(b.keys.slice(0, cut)), info(b.keys.slice(cut)));
+  }
+  const pal = new Uint8Array(256 * 3);
+  boxes.forEach((b, i) => {
+    let r = 0, g = 0, bl = 0, p = 0;
+    for (const k of b.keys) { r += sr[k]; g += sg[k]; bl += sb[k]; p += cnt[k]; }
+    pal[i * 3] = Math.round(r / p); pal[i * 3 + 1] = Math.round(g / p); pal[i * 3 + 2] = Math.round(bl / p);
+  });
+  return { pal, size: boxes.length };
+}
+function quantize(rgba, w, h) {
+  const { pal, size } = buildPalette(rgba);
+  const cache = new Int16Array(262144).fill(-1); // 6 bits per channel
+  const nearest = (r, g, b) => {
+    const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+    let hit = cache[key]; if (hit >= 0) return hit;
+    const cr = (r & 252) + 2, cg = (g & 252) + 2, cb = (b & 252) + 2; let bd = Infinity; hit = 0;
+    for (let i = 0; i < size; i++) { const dr = pal[i * 3] - cr, dg = pal[i * 3 + 1] - cg, db = pal[i * 3 + 2] - cb, d = dr * dr * 3 + dg * dg * 4 + db * db * 2; if (d < bd) { bd = d; hit = i; } }
+    return (cache[key] = hit);
+  };
+  const out = new Uint8Array(w * h);
+  let cur = new Float32Array((w + 2) * 3), nxt = new Float32Array((w + 2) * 3);
+  const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+  for (let y = 0; y < h; y++) {
+    const ltr = (y & 1) === 0; nxt.fill(0);
+    for (let s = 0; s < w; s++) {
+      const x = ltr ? s : w - 1 - s, p = y * w + x, i = p * 4, e = (x + 1) * 3;
+      const r = clamp(rgba[i] + cur[e]), g = clamp(rgba[i + 1] + cur[e + 1]), b = clamp(rgba[i + 2] + cur[e + 2]);
+      const idx = nearest(r | 0, g | 0, b | 0); out[p] = idx;
+      const er = r - pal[idx * 3], eg = g - pal[idx * 3 + 1], eb = b - pal[idx * 3 + 2], d = ltr ? 1 : -1;
+      for (let c = 0; c < 3; c++) {
+        const ec = c === 0 ? er : c === 1 ? eg : eb;
+        cur[e + d * 3 + c] += ec * 7 / 16;
+        nxt[e - d * 3 + c] += ec * 3 / 16; nxt[e + c] += ec * 5 / 16; nxt[e + d * 3 + c] += ec * 1 / 16;
+      }
+    }
+    [cur, nxt] = [nxt, cur];
+  }
+  return { indices: out, pal };
 }
 function lzw(indices) {
   const min = 8, clear = 256, eoi = 257, bytes = [];
@@ -62,18 +112,20 @@ function lzw(indices) {
 export function makeGif(frames, w, h, delayMs) { // frames: [Uint8ClampedArray RGBA]
   const out = [];
   const w16 = (n) => out.push(n & 255, (n >> 8) & 255);
+  const encoded = frames.map((f) => quantize(f, w, h));
   out.push(...enc.encode("GIF89a")); w16(w); w16(h); out.push(0xf7, 0, 0);
-  for (let r = 0; r < 6; r++) for (let g = 0; g < 7; g++) for (let b = 0; b < 6; b++) out.push(Math.round(r * 51), Math.round(g * 42.5), Math.round(b * 51));
-  for (let i = 252; i < 256; i++) out.push(0, 0, 0);
+  out.push(...encoded[0].pal); // global table (first frame); every frame also carries its own
   out.push(0x21, 0xff, 11, ...enc.encode("NETSCAPE2.0"), 3, 1, 0, 0, 0);
-  for (const f of frames) {
-    out.push(0x21, 0xf9, 4, 0, delayMs / 10 & 255, (delayMs / 10) >> 8, 0, 0);
-    out.push(0x2c); w16(0); w16(0); w16(w); w16(h); out.push(0);
-    const { min, bytes } = lzw(quantize(f, w, h));
+  const delay = Math.round(delayMs / 10);
+  encoded.forEach(({ indices, pal }) => {
+    out.push(0x21, 0xf9, 4, 0, delay & 255, delay >> 8, 0, 0);
+    out.push(0x2c); w16(0); w16(0); w16(w); w16(h); out.push(0x87); // local colour table, 256 entries
+    for (let i = 0; i < pal.length; i++) out.push(pal[i]);
+    const { min, bytes } = lzw(indices);
     out.push(min);
     for (let i = 0; i < bytes.length; i += 255) { const c = bytes.slice(i, i + 255); out.push(c.length, ...c); }
     out.push(0);
-  }
+  });
   out.push(0x3b);
   return new Blob([new Uint8Array(out)], { type: "image/gif" });
 }
