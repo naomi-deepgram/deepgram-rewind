@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>Deepgram Rewind</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Work+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Light-mode values from deepgram/design-system design-tokens. Swap for @deepgram/design-tokens/tokens.css when Artifactory is reachable. */
+:root{
+ --dg-background-canvas:#f7f7f7;--dg-background-default:#ffffff;--dg-background-subtle:#eeeeee;
+ --dg-background-inverse:#0a0a0a;--dg-foreground-on-inverse:#fcfaf8;
+ --dg-foreground-primary:#1d1d1d;--dg-foreground-secondary:#666666;
+ --dg-border-subtle:#eeeeee;--dg-border-default:#b8b8b8;
+ --dg-background-action:#e042ff;--dg-foreground-on-action:#000000;
+ --dg-background-info-subtle:#ecf3fa;--dg-foreground-danger:#eb2a2e;
+ --dg-chart-1:#00b2ff;--dg-chart-2:#7f39ff;--dg-chart-3:#27a100;--dg-chart-4:#039e7e;--dg-chart-5:#f06400;
+ --dg-radius-xl:24px;--dg-radius-full:999px;--dg-radius-xs:4px;--dg-shadow-md:0 8px 24px rgba(0,0,0,.08);
+ --font-body:'Work Sans',system-ui,sans-serif;--font-mono:'Azeret Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--dg-background-canvas);color:var(--dg-foreground-primary);font:400 16px/1.5 var(--font-body);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:560px;padding:20px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+header img{height:22px;display:block}
+.tag{font:500 12px var(--font-mono);text-transform:uppercase;color:var(--dg-foreground-secondary);letter-spacing:.06em}
+.bar{width:100%;max-width:560px;display:flex;gap:6px;padding:0 16px;min-height:4px}
+.bar i{flex:1;height:4px;border-radius:var(--dg-radius-full);background:var(--dg-background-subtle)}
+.bar i.on{background:var(--dg-foreground-primary)}
+main{width:100%;max-width:560px;padding:16px;flex:1;display:flex}
+.card{flex:1;background:var(--dg-background-default);border:1px solid var(--dg-border-subtle);border-radius:var(--dg-radius-xl);box-shadow:var(--dg-shadow-md);padding:32px 24px;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:480px}
+.card.hero{background:var(--dg-background-inverse);color:var(--dg-foreground-on-inverse)}
+.card.hero img{height:26px;align-self:flex-start;margin-bottom:8px}
+.eyebrow{font:500 12px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dg-foreground-secondary)}
+.hero .eyebrow{color:#b8b8b8}
+h1,h2{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+h1{font-size:clamp(40px,12vw,64px)}h2{font-size:clamp(28px,8vw,40px)}
+.big{font:700 clamp(56px,18vw,96px)/1 var(--font-body);letter-spacing:-.04em;overflow-wrap:anywhere}
+.accent{color:var(--dg-background-action)}
+p{margin:0;color:var(--dg-foreground-secondary)}.hero p{color:#b8b8b8}
+.err{color:var(--dg-foreground-danger);font-weight:500}
+.rows{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:12px;font-size:14px}
+.row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t{height:12px;background:var(--dg-background-subtle);border-radius:var(--dg-radius-full);overflow:hidden}
+.row .t b{display:block;height:100%;border-radius:var(--dg-radius-full)}
+.row span:last-child{font:500 13px var(--font-mono);color:var(--dg-foreground-secondary)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--dg-background-info-subtle);border-radius:var(--dg-radius-full);padding:6px 14px;font:500 13px var(--font-mono)}
+.months{display:flex;align-items:flex-end;gap:6px;height:140px}
+.months div{flex:1;border-radius:var(--dg-radius-xs) var(--dg-radius-xs) 0 0;background:var(--dg-chart-1)}
+.months div.peak{background:var(--dg-background-action)}
+.labels{display:flex;gap:6px;font:400 11px var(--font-mono);color:var(--dg-foreground-secondary)}.labels span{flex:1;text-align:center}
+nav{width:100%;max-width:560px;padding:0 16px 24px;display:flex;gap:12px}
+button,a.btn{font:500 14px var(--font-mono);border-radius:var(--dg-radius-full);padding:12px 20px;border:1px solid var(--dg-border-default);background:var(--dg-background-default);color:var(--dg-foreground-primary);cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
+.primary{flex:1;background:var(--dg-background-action)!important;border-color:var(--dg-background-action)!important;color:var(--dg-foreground-on-action)!important}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+button:focus-visible,a.btn:focus-visible{outline:2px solid var(--dg-foreground-primary);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.note{font:400 12px var(--font-mono);color:var(--dg-foreground-secondary);text-align:center;padding:0 16px 16px}
+.field{display:grid;gap:6px;text-align:left}
+label{font:500 12px var(--font-mono);color:var(--dg-foreground-secondary)}
+input[type=password],input[type=text]{font:400 15px var(--font-mono);padding:12px 14px;border:1px solid var(--dg-border-default);border-radius:var(--dg-radius-xs);background:var(--dg-background-default);color:var(--dg-foreground-primary);width:100%;box-sizing:border-box}
+input:focus-visible,select:focus-visible{outline:2px solid var(--dg-foreground-primary);outline-offset:2px}
+select{font:400 15px var(--font-mono);padding:12px 14px;border:1px solid var(--dg-border-default);border-radius:var(--dg-radius-xs);background:var(--dg-background-default);color:var(--dg-foreground-primary);width:100%}
+details{font-size:13px;color:var(--dg-foreground-secondary)}summary{cursor:pointer;font:500 12px var(--font-mono)}
+.link{background:none;border:0;padding:0;text-decoration:underline;color:var(--dg-foreground-secondary);font:500 12px var(--font-mono)}
+.hidden{display:none}
+</style></head>
+<body>
+<header><img src="wordmark.svg" alt="Deepgram"><span class="tag" id="tag">Rewind</span></header>
+<div class="bar" id="bar"></div>
+<main><section class="card" id="card" aria-live="polite"></section></main>
+<nav id="nav" class="hidden"><button id="prev">Back</button><button class="primary" id="next">Next</button></nav>
+<div class="note" id="note"></div>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const COLORS=['--dg-chart-1','--dg-chart-2','--dg-chart-3','--dg-chart-5','--dg-chart-4'];
+const MN=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const SAMPLE={year:2026,hours:12840,requests:1900000,peakMonth:'Oct',growth:212,firstDay:'2024-03-04',
+ models:[['nova-3',58],['flux',21],['aura-2',13],['other',8]],split:[['Streaming',64],['Batch',36]],
+ features:['smart_format','diarize','keyterm','redact','utterances'],months:[18,22,25,31,38,44,52,60,71,100,86,92]};
+
+const bars=rows=>'<div class="rows">'+rows.map((r,i)=>`<div class="row"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="t"><b style="width:${Number(r[1])}%;background:var(${COLORS[i%COLORS.length]})"></b></div><span>${Number(r[1])}%</span></div>`).join('')+'</div>';
+const mon=d=>d?new Date(d+'T00:00:00').toLocaleString('en-US',{month:'short',year:'numeric'}):'';
+
+function deck(D,name){
+ const s=[];
+ s.push({hero:1,h:`<img src="wordmark.svg?tone=light" alt="Deepgram"><div class="eyebrow">Your ${D.year} on Deepgram</div><h1>${name?esc(name)+', here':'Here'}'s your <span class="accent">Rewind</span>.</h1><p>A year of voice, by the numbers. Tap next.</p>`});
+ if(D.hours<=0&&!D.requests){s.push({h:`<div class="eyebrow">Quiet so far</div><h2>No usage yet in ${D.year}.</h2><p>Make a few requests in this project and check back. Your Rewind builds from real usage.</p>`});return s}
+ s.push({h:`<div class="eyebrow">Audio processed</div><div class="big">${fmt(D.hours)}</div><h2>hours of speech.</h2><p>That is about ${fmt(Math.round(D.hours/9))} audiobooks, listened to end to end.</p>`});
+ if(D.peakMonth)s.push({h:`<div class="eyebrow">Your busiest month</div><div class="months">${D.months.map((v,i)=>`<div class="${D.months.indexOf(Math.max(...D.months))===i?'peak':''}" style="height:${Math.max(v,2)}%"></div>`).join('')}</div><div class="labels">${MN.map(m=>`<span>${m}</span>`).join('')}</div><h2>${esc(D.peakMonth)} was your loudest.</h2><p>${fmt(D.requests)} requests across the year.</p>`});
+ if(D.models.length)s.push({h:`<div class="eyebrow">Your top models</div><h2>${esc(D.models[0][0])} carried the year.</h2>${bars(D.models)}<p>Share of requests.</p>`});
+ if(D.split.length||D.features.length)s.push({h:`<div class="eyebrow">How you listened</div><h2>${D.split.length&&D.split[0][1]>=50?'Mostly live.':'Mostly batch.'}</h2>${D.split.length?bars(D.split):''}${D.features.length?`<div class="chips">${D.features.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div><p>Your favorite features, most used first.</p>`:''}`});
+ const since=D.firstDay?`With us since ${mon(D.firstDay)}. `:'';
+ s.push({h:D.growth!==null&&D.growth>0?`<div class="eyebrow">Growth</div><div class="big accent">+${fmt(D.growth)}%</div><h2>more audio than last year.</h2><p>${since}Thank you for building on Deepgram.</p>`:`<div class="eyebrow">Thank you</div><h2>Thank you for building on Deepgram.</h2><p>${since}We cannot wait to hear what you build next.</p>`});
+ return s;
+}
+
+const $=id=>document.getElementById(id);
+let S=[],i=0;
+function show(n){i=Math.max(0,Math.min(S.length-1,n));$('card').className='card'+(S[i].hero?' hero':'');$('card').innerHTML=S[i].h;
+ $('bar').innerHTML=S.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');$('prev').disabled=i==0;$('next').textContent=i==S.length-1?'Start over':'Next'}
+function play(D,name,tag,note){S=deck(D,name);$('tag').textContent=tag;$('note').innerHTML=note;$('nav').classList.remove('hidden');show(0)}
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i==S.length-1?0:i+1);
+addEventListener('keydown',e=>{if(S.length){if(e.key=='ArrowRight')$('next').click();if(e.key=='ArrowLeft')$('prev').click()}});
+
+function gate(st,error,keep){
+ S=[];$('nav').classList.add('hidden');$('bar').innerHTML='';$('card').className='card';$('tag').textContent='Rewind';
+ $('card').innerHTML=`<div class="eyebrow">Deepgram Rewind</div><h2>Your year in voice.</h2><p>Paste a Deepgram API key and we will turn your ${new Date().getFullYear()} usage into a short deck of cards. We use the key once to read usage, and we do not keep it.</p>
+ <form id="kf" class="actions" autocomplete="off">
+  <div class="field"><label for="key">API key</label><input id="key" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste your key" aria-describedby="khelp"></div>
+  <details id="pd"><summary>Know your project ID?</summary><div class="field" style="margin-top:8px"><label for="pid">Project ID (optional)</label><input id="pid" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to find it for you"></div></details>
+  <p id="khelp" style="font-size:13px">In <a href="https://console.deepgram.com" target="_blank" rel="noopener">Console</a>, create a key with the <code>usage:read</code> scope and a short expiry. Delete it once your Rewind is built.</p>
+  ${error?`<p class="err" role="alert">${esc(error)}</p>`:''}
+  <button class="primary" id="go" type="submit">Build my Rewind</button>
+  <button type="button" id="demo">See a sample Rewind</button>
+  ${st.configured?'<a class="btn" href="auth/login">Sign in with Deepgram</a>':''}
+ </form>`;
+ if(keep){$('pd').open=Boolean(keep.projectId||keep.open);$('pid').value=keep.projectId||''}
+ $('demo').onclick=()=>play(SAMPLE,'Acme Voice','Sample data','Sample numbers for design review. Not your usage.');
+ $('kf').onsubmit=async e=>{e.preventDefault();await submit($('key').value,$('pid').value.trim(),st)};
+ $('note').textContent='';
+}
+async function submit(key,projectId,st){
+ $('card').innerHTML=`<div class="eyebrow">Working</div><h2>Building your Rewind.</h2><p>Reading your usage. This takes a few seconds.</p>`;
+ let r,j;
+ try{r=await fetch('api/rewind',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,projectId})});j=await r.json()}
+ catch{return gate(st,'We could not reach the server. Please try again.',{projectId})}
+ if(j.choose)return pick(key,j.choose,st);
+ if(!r.ok||!j.data)return gate(st,j.error||'Something went wrong. Please try again.',{projectId:j.needProject?'':projectId,open:j.needProject});
+ play(j.data,j.name,'Your usage','Built from your Deepgram usage. We did not keep your key. <button class="link" id="again">Start over</button>');
+ $('again').onclick=()=>gate(st);
+}
+function pick(key,projects,st){
+ $('card').innerHTML=`<div class="eyebrow">One more thing</div><h2>Which project?</h2><p>Your key can see ${projects.length} projects. Pick the one to rewind.</p>
+ <form id="pf" class="actions"><div class="field"><label for="sel">Project</label><select id="sel">${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+ <button class="primary" type="submit">Build my Rewind</button><button type="button" class="link" id="back">Back</button></form>`;
+ $('pf').onsubmit=e=>{e.preventDefault();submit(key,$('sel').value,st)};
+ $('back').onclick=()=>gate(st);
+}
+(async()=>{
+ const err=new URLSearchParams(location.search).get('error');
+ let st={configured:false,signedIn:false};
+ try{st=await (await fetch('api/status')).json()}catch{}
+ if(st.signedIn){const r=await (await fetch('api/rewind')).json();return play(r.data,r.name,'Your usage','Built from your Deepgram usage. <a href="auth/logout">Sign out</a>')}
+ if(location.search.includes('demo'))return play(SAMPLE,'Acme Voice','Sample data','Sample numbers for design review. Not your usage.');
+ gate(st,err);
+})();
+</script></body></html>
