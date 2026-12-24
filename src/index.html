@@ -89,7 +89,7 @@ function gate(st,error,keep){
   <p class="eyebrow">Before you start</p>
   <ol class="steps">
    <li><span>In <a href="https://console.deepgram.com" target="_blank" rel="noopener">Console</a>, open your project and go to <b>API Keys</b>, then <b>Create a New API Key</b>.</span></li>
-   <li><span>Under <b>Change role</b>, choose <b>Member</b>. Member lets the key view usage. Default can't, and Admin and Owner give more access than we need.</span></li>
+   <li><span>Under <b>Change role</b>, choose <b>Member</b>. Member lets the key view usage. Default cannot, and Admin and Owner give more access than we need.</span></li>
    <li><span>Set a short expiry. An hour is plenty.</span></li>
    <li><span>Create the key, copy it, and paste it here. Delete it in Console when you are done.</span></li>
   </ol>
@@ -141,7 +141,7 @@ async function play(data,name){
   <div class="row"><button class="primary" id="dlOne">Download this card</button><button id="dlZip">All cards (ZIP)</button><button id="dlGif">Animated GIF</button></div>
   <div class="row"><button id="shNative" class="hidden">Share…</button><button id="shX">Post on X</button><button id="shLi">LinkedIn</button><button id="shBs">Bluesky</button><button id="shCopy">Copy text</button></div>
   <p class="status" id="status" role="status"></p>
-  <p class="small fine">Posting links can't attach images, so download your cards first and add them to your post. Built from your Deepgram usage. We did not keep your key. Delete it in Console if you have not already. <button class="link" id="again">Start over</button></p>
+  <p class="small fine">Posting links cannot attach images, so download your cards first and add them to your post. Built from your Deepgram usage. We did not keep your key. Delete it in Console if you have not already. <button class="link" id="again">Start over</button></p>
  </div></section>`;
  $('post').value=postText();
  $('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur==cards.length-1?0:cur+1);
